@@ -40,17 +40,6 @@ footer{font-size:11px;color:#7895a8;text-align:center;padding:25px 10px 5px;line
 .loading{color:var(--muted);font-size:13px}.error{color:#a64a4a;font-size:12px;line-height:1.5}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.ocean-grid{grid-template-columns:repeat(2,1fr)}#map{height:350px}}
 @media(max-width:560px){header{align-items:flex-start;padding:14px}.actions{flex-direction:column;align-items:stretch}.actions .sub{font-size:11px}.btn{padding:9px}.brand{gap:9px}.logo{width:42px;height:42px}main{padding:0 12px 30px}.grid{gap:9px}.card{padding:13px}.metric{font-size:25px}.section{align-items:flex-start;flex-direction:column}.tabs{width:100%}.tab{flex:1}.climate-grid{grid-template-columns:1fr}.city-tools{flex-wrap:wrap}.city-tools input{width:100%;flex-basis:100%}.search-result{align-items:flex-start}.ocean-grid{grid-template-columns:1fr 1fr}}
-
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat-card{background:#fbfdff;border:1px solid var(--line);border-radius:14px;padding:13px}
-.stat-card .metric{font-size:24px}
-.stats-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.stats-toolbar select,.stats-toolbar button{min-width:150px}
-.stats-note{font-size:11px;color:var(--muted);line-height:1.55}
-.history-status{font-size:12px;color:var(--muted);line-height:1.5}
-@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-card{padding:10px}.stat-card .metric{font-size:21px}.stats-toolbar select,.stats-toolbar button{flex:1}}
-
 </style>
 </head>
 <body>
@@ -89,30 +78,6 @@ footer{font-size:11px;color:#7895a8;text-align:center;padding:25px 10px 5px;line
   <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>Comparação entre cidades</h2><p>Temperatura atual, em graus Celsius.</p></div></div><div class="chartbox"><canvas id="cityChart"></canvas></div></div>
  </div>
 
-
- <div class="section"><div><h2>Estatísticas térmicas</h2><p>Descrição estatística das localidades e dos pontos oceânicos monitorados.</p></div>
-  <div class="stats-toolbar"><select id="statsScope" aria-label="Escopo estatístico"><option value="cities">Cidades monitoradas</option><option value="oceans">Pontos oceânicos</option></select></div>
- </div>
- <div class="stats-grid">
-  <div class="stat-card"><div class="metric-label">Média</div><div class="metric" id="statMean">—</div><div class="metric-note">Temperatura do conjunto</div></div>
-  <div class="stat-card"><div class="metric-label">Mediana</div><div class="metric" id="statMedian">—</div><div class="metric-note">Percentil 50</div></div>
-  <div class="stat-card"><div class="metric-label">Desvio-padrão</div><div class="metric" id="statStd">—</div><div class="metric-note">Dispersão em torno da média</div></div>
-  <div class="stat-card"><div class="metric-label">Amplitude</div><div class="metric" id="statRange">—</div><div class="metric-note">Máximo menos mínimo</div></div>
-  <div class="stat-card"><div class="metric-label">Mínima</div><div class="metric" id="statMin">—</div><div class="metric-note" id="statMinName">—</div></div>
-  <div class="stat-card"><div class="metric-label">Máxima</div><div class="metric" id="statMax">—</div><div class="metric-note" id="statMaxName">—</div></div>
-  <div class="stat-card"><div class="metric-label">Percentil 5</div><div class="metric" id="statP5">—</div><div class="metric-note">Limite inferior da distribuição</div></div>
-  <div class="stat-card"><div class="metric-label">Percentil 95</div><div class="metric" id="statP95">—</div><div class="metric-note">Limite superior da distribuição</div></div>
- </div>
- <div class="two" style="margin-top:14px">
-  <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>Distribuição das temperaturas</h2><p>Histograma dos valores disponíveis neste momento.</p></div></div><div class="chartbox"><canvas id="statsChart"></canvas></div></div>
-  <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>Série histórica — cidade selecionada</h2><p>Médias anuais de temperatura do ar (ERA5).</p></div></div>
-   <div class="stats-toolbar"><button class="btn" id="historyButton" type="button">Carregar histórico de 5 anos</button></div>
-   <div class="history-status" id="historyStatus" aria-live="polite">O histórico é consultado sob demanda para a cidade selecionada. A consulta não altera os dados meteorológicos atuais.</div>
-   <div class="chartbox" style="margin-top:10px"><canvas id="historyChart"></canvas></div>
-  </div>
- </div>
- <p class="stats-note" style="margin:9px 2px 0">Interpretação: média, mediana, desvio-padrão, amplitude e percentis descrevem apenas a amostra atualmente monitorada; cidades e pontos oceânicos não constituem uma amostragem espacial uniforme do planeta. As médias anuais históricas são calculadas a partir de dados ERA5 e não devem ser confundidas com uma anomalia climatológica oficial ou com a temperatura média global.</p>
-
  <div class="section"><div><h2>Oceanos e mares</h2><p>Temperatura superficial, ondas e correntes em pontos de referência.</p></div></div>
  <div class="ocean-grid" id="oceans"><div class="loading">Carregando dados oceânicos…</div></div>
  <div class="two" style="margin-top:14px">
@@ -133,7 +98,7 @@ footer{font-size:11px;color:#7895a8;text-align:center;padding:25px 10px 5px;line
      <p>Anomalia térmica é a diferença entre uma temperatura observada e uma referência climatológica para o mesmo local e período do ano.</p>
      <p><strong>Por que observar:</strong> permite identificar regiões mais quentes ou mais frias do que o esperado em relação ao padrão histórico.</p>
      <p><strong>Como interpretar:</strong> anomalias dependem da climatologia de referência e do período analisado. Para avaliar aquecimento global, use séries longas, homogêneas e métodos consistentes; não conclua a partir da temperatura de um único dia.</p>
-     <p><strong>Nota:</strong> o módulo estatístico apresenta medidas descritivas da amostra monitorada e uma série histórica ERA5 sob demanda. Ainda não calcula anomalias climatológicas oficiais; isso exige uma climatologia de referência consistente para cada local e época do ano.</p>
+     <p><strong>Nota:</strong> este painel ainda não calcula nem exibe anomalias observadas; aqui o conceito é apresentado para orientação do visitante.</p>
     </div></details>
     <details class="climate-item"><summary>Ondas e correntes</summary><div class="climate-body">
      <p>Ondas descrevem a oscilação da superfície do mar; correntes representam o movimento relativamente organizado de massas de água.</p>
@@ -174,7 +139,7 @@ const oceans=[
 {name:"Pacífico Norte",lat:25,lon:-150},{name:"Pacífico Sul",lat:-25,lon:-120},
 {name:"Índico",lat:-20,lon:80},{name:"Ártico",lat:75,lon:0},{name:"Oceano Austral",lat:-55,lon:30}
 ];
-let cityData=[],oceanData=[],map,markers=[],forecastChart,cityChart,oceanChart,statsChart,historyChart,selected=0,currentMode="all";
+let cityData=[],oceanData=[],map,markers=[],forecastChart,cityChart,oceanChart,selected=0,currentMode="all";
 const $=id=>document.getElementById(id),fmt=v=>Number.isFinite(v)?`${v.toFixed(1)}°C`:"—";
 function color(t){return t<5?"#278bbd":t<18?"#70c7e8":t<28?"#f1b66f":"#e77d76"}
 function api(base,lat,lon,params){return fetch(`${base}?latitude=${lat}&longitude=${lon}&${params}`).then(r=>{if(!r.ok)throw Error("Falha na API");return r.json()})}
@@ -199,7 +164,7 @@ function render(){
  const ss=oceanData.map(o=>o.data?.current?.sea_surface_temperature).filter(Number.isFinite);
  $("seaavg").textContent=ss.length?fmt(ss.reduce((a,b)=>a+b,0)/ss.length):"—";
  renderCityList(valid);$("citySelect").innerHTML=cities.map((c,i)=>`<option value="${i}">${escapeHtml(c.name)} — ${escapeHtml(c.country)}</option>`).join("");
- renderMap();renderCityChart();renderOceans();renderStatistics();if(cities.length)selectCity(Math.min(selected,cities.length-1));else clearSelected();
+ renderMap();renderCityChart();renderOceans();if(cities.length)selectCity(Math.min(selected,cities.length-1));else clearSelected();
 }
 function renderCityList(list=cityData.filter(c=>c.data?.current)){
  $("places").innerHTML=list.map(c=>{const i=cities.findIndex(x=>x.name===c.name&&x.lat===c.lat&&x.lon===c.lon);return `<div class="place" data-city="${i}"><div><strong>${escapeHtml(c.name)}</strong><small>${escapeHtml(c.country||"")}</small></div><div style="display:flex;align-items:center;gap:5px"><div class="temp">${fmt(c.data.current.temperature_2m)}</div><button class="remove-city" type="button" data-remove="${i}" aria-label="Remover ${escapeHtml(c.name)}" title="Remover cidade">×</button></div></div>`}).join("")||'<div class="error">Nenhuma cidade com dados disponíveis. Adicione uma cidade pela busca acima.</div>';
@@ -228,59 +193,6 @@ function renderOceans(){
  const valid=oceanData.filter(o=>Number.isFinite(o.data?.current?.sea_surface_temperature));
  if(oceanChart)oceanChart.destroy();oceanChart=new Chart($("oceanChart"),{type:"bar",data:{labels:valid.map(o=>o.name),datasets:[{label:"SST °C",data:valid.map(o=>o.data.current.sea_surface_temperature),backgroundColor:"#73c5e8",borderRadius:6}]},options:{...chartBase(),plugins:{legend:{display:false}}}});
 }
-
-function quantile(sorted,p){
- if(!sorted.length)return NaN;
- const pos=(sorted.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);
- return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo);
-}
-function renderStatistics(){
- const scope=$("statsScope")?.value||"cities";
- const entries=scope==="oceans"
-  ?oceanData.filter(o=>Number.isFinite(o.data?.current?.sea_surface_temperature)).map(o=>({name:o.name,value:o.data.current.sea_surface_temperature}))
-  :cityData.filter(c=>Number.isFinite(c.data?.current?.temperature_2m)).map(c=>({name:c.name,value:c.data.current.temperature_2m}));
- const vals=entries.map(x=>x.value).sort((a,b)=>a-b);
- const put=(id,v)=>$(id).textContent=Number.isFinite(v)?fmt(v):"—";
- if(!vals.length){["statMean","statMedian","statStd","statRange","statMin","statMax","statP5","statP95"].forEach(id=>put(id,NaN));$("statMinName").textContent="—";$("statMaxName").textContent="—";return}
- const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
- const variance=vals.reduce((s,v)=>s+(v-mean)**2,0)/vals.length;
- const min=entries.reduce((a,b)=>b.value<a.value?b:a),max=entries.reduce((a,b)=>b.value>a.value?b:a);
- put("statMean",mean);put("statMedian",quantile(vals,.5));put("statStd",Math.sqrt(variance));
- put("statRange",vals[vals.length-1]-vals[0]);put("statMin",vals[0]);put("statMax",vals[vals.length-1]);
- put("statP5",quantile(vals,.05));put("statP95",quantile(vals,.95));
- $("statMinName").textContent=min.name;$("statMaxName").textContent=max.name;
- const bins=Math.min(8,Math.max(4,Math.ceil(Math.sqrt(vals.length))));
- const lo=vals[0],hi=vals[vals.length-1],width=(hi-lo||1)/bins;
- const counts=Array(bins).fill(0),labels=[];
- vals.forEach(v=>counts[Math.min(bins-1,Math.floor((v-lo)/width))]++);
- for(let i=0;i<bins;i++)labels.push(`${(lo+i*width).toFixed(1)}–${(lo+(i+1)*width).toFixed(1)}`);
- if(statsChart)statsChart.destroy();
- statsChart=new Chart($("statsChart"),{type:"bar",data:{labels,datasets:[{label:"Número de localidades",data:counts,backgroundColor:"#73c5e8",borderRadius:5}]},options:{...chartBase(),plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#7895a8",font:{size:9}},grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0,color:"#7895a8"},grid:{color:"#eaf3f8"}}}}});
-}
-async function loadHistorical(){
- const c=cityData[selected]||cityData.find(x=>x.data?.current);
- if(!c){$("historyStatus").textContent="Nenhuma cidade selecionada.";return}
- $("historyButton").disabled=true;$("historyStatus").textContent=`Consultando ERA5 para ${c.name}…`;
- try{
-  const end=new Date();end.setDate(end.getDate()-6);
-  const endDate=end.toISOString().slice(0,10);
-  const start=new Date(end);start.setFullYear(start.getFullYear()-5);const startDate=start.toISOString().slice(0,10);
-  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${c.lat}&longitude=${c.lon}&start_date=${startDate}&end_date=${endDate}&daily=temperature_2m_mean&models=era5&timezone=UTC`;
-  const response=await fetch(url);if(!response.ok)throw new Error("API histórica indisponível");
-  const data=await response.json(),days=data.daily?.time||[],temps=data.daily?.temperature_2m_mean||[];
-  const years={};
-  days.forEach((day,i)=>{const y=day.slice(0,4),v=temps[i];if(Number.isFinite(v)){(years[y]??=[]).push(v)}});
-  const labels=Object.keys(years).sort(),means=labels.map(y=>years[y].reduce((a,b)=>a+b,0)/years[y].length);
-  if(!labels.length)throw new Error("A API não retornou dados diários válidos");
-  if(historyChart)historyChart.destroy();
-  historyChart=new Chart($("historyChart"),{type:"line",data:{labels,datasets:[{label:"Média anual (°C)",data:means,borderColor:"#278bbd",backgroundColor:"#72c5ed33",fill:true,tension:.25,pointRadius:4}]},options:chartBase()});
-  const n=labels.length,meanX=(n-1)/2,meanY=means.reduce((a,b)=>a+b,0)/n;
-  const slope=means.reduce((s,y,i)=>s+(i-meanX)*(y-meanY),0)/(means.reduce((s,_,i)=>s+(i-meanX)**2,0)||1);
-  $("historyStatus").textContent=`${c.name}: ${labels[0]}–${labels[labels.length-1]}. Inclinação linear aproximada: ${(slope*10).toFixed(2)} °C/década. Média anual baseada em ${days.length} dias disponíveis.`;
- }catch(err){$("historyStatus").textContent="Não foi possível carregar o histórico: "+err.message+". Verifique a conexão e tente novamente."}
- finally{$("historyButton").disabled=false}
-}
-
 $("places").addEventListener("click",e=>{
  const remove=e.target.closest("[data-remove]");
  if(remove){const i=Number(remove.dataset.remove);if(Number.isInteger(i)&&i>=0&&i<cities.length){cities.splice(i,1);saveCities();selected=Math.max(0,Math.min(selected,cities.length-1));load()}return}
@@ -311,9 +223,7 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
  else renderCityList();
  renderMap();
 }));
-$("citySelect").addEventListener("change",e=>{selectCity(+e.target.value);$("historyStatus").textContent="Cidade alterada. Carregue o histórico para consultar a nova localidade.";});
-$("statsScope").addEventListener("change",renderStatistics);
-$("historyButton").addEventListener("click",loadHistorical);
+$("citySelect").addEventListener("change",e=>selectCity(+e.target.value));
 $("refresh").addEventListener("click",load);
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=3").catch(()=>{});
 load();
