@@ -1,0 +1,17 @@
+{
+  "name": "Atlas Térmico Global",
+  "short_name": "Atlas Térmico",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2faff",
+  "theme_color": "#eaf7ff",
+  "description": "Painel global de temperatura do ar e dos oceanos.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

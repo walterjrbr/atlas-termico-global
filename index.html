@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf7ff">
+<meta name="description" content="Painel global de temperatura do ar, oceanos e clima.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Atlas Térmico Global</title>
+<link rel="preconnect" href="https://api.open-meteo.com">
+<link rel="preconnect" href="https://marine-api.open-meteo.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f2faff;--card:#fff;--ink:#173b55;--muted:#6d8da3;--line:#dceef8;--blue:#72c5ed;--blue2:#dff3ff;--deep:#278bbd;--shadow:0 10px 28px #2c85b51a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e8f6ff 0,#f5fbff 260px,var(--bg) 100%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{padding:22px max(18px,calc((100vw - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#aee4ff,#4caee0);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 6px 18px #50a9d755}
+h1{font-size:clamp(20px,4vw,28px);margin:0;letter-spacing:-.7px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:8px;align-items:center}.btn,select{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 13px;font:inherit;font-size:13px}
+main{max-width:1200px;margin:auto;padding:0 18px 40px}.notice{font-size:12px;color:#587b92;background:#e6f5ff;border:1px solid #cfeafa;padding:10px 13px;border-radius:12px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:30px;font-weight:750;letter-spacing:-1px;margin:7px 0 2px}.metric-note{font-size:11px;color:var(--muted)}
+.section{display:flex;align-items:end;justify-content:space-between;margin:24px 2px 12px;gap:12px}.section h2{font-size:18px;margin:0}.section p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;color:#62839a;font-size:12px;cursor:pointer}.tab.active{background:#dff3ff;border-color:#a8ddf7;color:#176b9a;font-weight:700}
+.two{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#map{height:390px;border-radius:14px;overflow:hidden;background:#e4f4fc}.mapkey{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.list{display:grid;gap:8px;max-height:390px;overflow:auto}.place{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:13px;background:#fbfdff;cursor:pointer}.place:hover{background:#eef8ff}.place strong{font-size:13px}.place small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.temp{font-size:19px;font-weight:750;white-space:nowrap}
+.chartbox{height:250px;position:relative}.chartbox canvas{width:100%!important;height:100%!important}
+.citytable{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.citymini{padding:12px;border-radius:13px;background:#f5fbff;border:1px solid var(--line)}.citymini strong{font-size:12px}.citymini div{font-size:22px;font-weight:750;margin-top:5px}.citymini small{color:var(--muted);font-size:10px}
+.ocean-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.ocean{background:linear-gradient(160deg,#f3fbff,#e3f5ff);border:1px solid #cfeafa;border-radius:15px;padding:14px}.ocean b{font-size:12px}.ocean .sst{font-size:24px;font-weight:750;margin:8px 0 2px}.ocean small{color:var(--muted);font-size:10px}
+footer{font-size:11px;color:#7895a8;text-align:center;padding:25px 10px 5px;line-height:1.6}
+.loading{color:var(--muted);font-size:13px}.error{color:#a64a4a;font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}.ocean-grid{grid-template-columns:repeat(2,1fr)}.citytable{grid-template-columns:repeat(2,1fr)}#map{height:310px}}
+@media(max-width:430px){header{align-items:flex-start}.actions{flex-direction:column;align-items:stretch}.btn{padding:8px}.grid{gap:9px}.card{padding:13px}.metric{font-size:25px}.ocean-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">🌐</div><div><h1>Atlas Térmico Global</h1><div class="sub">Temperatura, atmosfera e oceanos em um só painel</div></div></div>
+ <div class="actions"><span id="updated" class="sub">Conectando aos dados…</span><button class="btn" id="refresh">↻ Atualizar</button></div>
+</header>
+<main>
+ <div class="notice">Dados meteorológicos atualizados por modelos numéricos. A visão global abaixo é uma amostra de cidades e pontos oceânicos — não representa uma medição uniforme de cada ponto da Terra.</div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Temperatura média das cidades</div><div class="metric" id="avg">—</div><div class="metric-note">Média das localidades monitoradas</div></div>
+  <div class="card"><div class="metric-label">Cidade mais quente</div><div class="metric" id="hot">—</div><div class="metric-note" id="hotnote">Aguardando dados</div></div>
+  <div class="card"><div class="metric-label">Cidade mais fria</div><div class="metric" id="cold">—</div><div class="metric-note" id="coldnote">Aguardando dados</div></div>
+  <div class="card"><div class="metric-label">Temperatura média do mar</div><div class="metric" id="seaavg">—</div><div class="metric-note">Pontos representativos dos oceanos</div></div>
+ </div>
+
+ <div class="section"><div><h2>Visão planetária</h2><p>Temperatura do ar nas cidades e temperatura da superfície do mar nos oceanos.</p></div><div class="tabs"><button class="tab active" data-mode="all">Tudo</button><button class="tab" data-mode="cities">Cidades</button><button class="tab" data-mode="oceans">Oceanos</button></div></div>
+ <div class="two">
+  <div class="card"><div id="map"></div><div class="mapkey"><span><i class="dot" style="background:#278bbd"></i>Frio</span><span><i class="dot" style="background:#70c7e8"></i>Ameno</span><span><i class="dot" style="background:#f1b66f"></i>Quente</span><span><i class="dot" style="background:#e77d76"></i>Muito quente</span></div></div>
+  <div class="card"><div class="section" style="margin:0 0 12px"><div><h2 id="listtitle">Cidades monitoradas</h2><p>Toque em uma cidade para ver sua previsão.</p></div></div><div class="list" id="places"><div class="loading">Carregando observações…</div></div></div>
+ </div>
+
+ <div class="section"><div><h2>Indicadores e tendências</h2><p>Comparação de temperatura e evolução prevista.</p></div><select id="citySelect" aria-label="Selecionar cidade"></select></div>
+ <div class="three">
+  <div class="card"><div class="metric-label">Temperatura atual</div><div class="metric" id="selectedTemp">—</div><div class="metric-note" id="selectedName">Selecione uma cidade</div></div>
+  <div class="card"><div class="metric-label">Sensação térmica</div><div class="metric" id="feels">—</div><div class="metric-note">Temperatura aparente</div></div>
+  <div class="card"><div class="metric-label">Umidade relativa</div><div class="metric" id="humidity">—</div><div class="metric-note">A 2 metros de altura</div></div>
+ </div>
+ <div class="two" style="margin-top:14px">
+  <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>Previsão térmica — 7 dias</h2><p>Temperaturas mínima, média e máxima (°C).</p></div></div><div class="chartbox"><canvas id="forecastChart"></canvas></div></div>
+  <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>Comparação entre cidades</h2><p>Temperatura atual, em graus Celsius.</p></div></div><div class="chartbox"><canvas id="cityChart"></canvas></div></div>
+ </div>
+ <div class="section"><div><h2>Oceanos e mares</h2><p>Temperatura superficial, ondas e correntes em pontos de referência.</p></div></div>
+ <div class="ocean-grid" id="oceans"><div class="loading">Carregando dados oceânicos…</div></div>
+ <div class="two" style="margin-top:14px">
+  <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>Temperatura da superfície do mar</h2><p>Comparação dos pontos oceânicos monitorados.</p></div></div><div class="chartbox"><canvas id="oceanChart"></canvas></div></div>
+  <div class="card"><div class="section" style="margin:0 0 10px"><div><h2>O que observar no sistema climático</h2><p>Indicadores úteis para leitura do planeta.</p></div></div>
+   <div style="font-size:13px;line-height:1.65;color:#587b92">
+    <p><b>Temperatura do ar:</b> resposta da atmosfera próxima à superfície, influenciada por radiação, altitude, massas de ar e cobertura do solo.</p>
+    <p><b>Temperatura da superfície do mar (SST):</b> variável-chave para trocas de calor e umidade entre oceano e atmosfera, formação de nuvens e ciclones.</p>
+    <p><b>Anomalia térmica:</b> diferença em relação a uma climatologia de referência. Para avaliar aquecimento global, compare séries longas e homogêneas — não apenas o tempo de um dia.</p>
+    <p><b>Ondas e correntes:</b> ajudam a contextualizar a dinâmica oceânica; não são, isoladamente, medidas de aquecimento.</p>
+   </div>
+  </div>
+ </div>
+ <footer>Fontes: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (modelos meteorológicos) e Copernicus Marine / ECMWF / NOAA (conforme o produto). Atualizações e resolução variam por variável. Este painel é informativo, não substitui serviços oficiais de alerta.<br>Para análise climática, use séries históricas e anomalias — previsão meteorológica não é tendência climática.</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const cities=[
+{name:"São Paulo",country:"Brasil",lat:-23.55,lon:-46.63},{name:"Rio de Janeiro",country:"Brasil",lat:-22.91,lon:-43.17},
+{name:"Buenos Aires",country:"Argentina",lat:-34.60,lon:-58.38},{name:"Santiago",country:"Chile",lat:-33.45,lon:-70.67},
+{name:"Nova York",country:"EUA",lat:40.71,lon:-74.01},{name:"Los Angeles",country:"EUA",lat:34.05,lon:-118.24},
+{name:"Cidade do México",country:"México",lat:19.43,lon:-99.13},{name:"Londres",country:"Reino Unido",lat:51.51,lon:-0.13},
+{name:"Paris",country:"França",lat:48.86,lon:2.35},{name:"Lisboa",country:"Portugal",lat:38.72,lon:-9.14},
+{name:"Reykjavik",country:"Islândia",lat:64.15,lon:-21.94},{name:"Cairo",country:"Egito",lat:30.04,lon:31.24},
+{name:"Lagos",country:"Nigéria",lat:6.52,lon:3.38},{name:"Nairóbi",country:"Quênia",lat:-1.29,lon:36.82},
+{name:"Dubai",country:"Emirados Árabes",lat:25.20,lon:55.27},{name:"Mumbai",country:"Índia",lat:19.08,lon:72.88},
+{name:"Nova Délhi",country:"Índia",lat:28.61,lon:77.21},{name:"Bangkok",country:"Tailândia",lat:13.76,lon:100.50},
+{name:"Singapura",country:"Singapura",lat:1.35,lon:103.82},{name:"Tóquio",country:"Japão",lat:35.68,lon:139.69},
+{name:"Seul",country:"Coreia do Sul",lat:37.57,lon:126.98},{name:"Pequim",country:"China",lat:39.90,lon:116.40},
+{name:"Sydney",country:"Austrália",lat:-33.87,lon:151.21},{name:"Auckland",country:"Nova Zelândia",lat:-36.85,lon:174.76}
+];
+const oceans=[
+{name:"Atlântico Norte",lat:35,lon:-40},{name:"Atlântico Sul",lat:-25,lon:-15},
+{name:"Pacífico Norte",lat:25,lon:-150},{name:"Pacífico Sul",lat:-25,lon:-120},
+{name:"Índico",lat:-20,lon:80},{name:"Ártico",lat:75,lon:0},{name:"Oceano Austral",lat:-55,lon:30}
+];
+let cityData=[],oceanData=[],map,markers=[],forecastChart,cityChart,oceanChart,selected=0;
+const $=id=>document.getElementById(id),fmt=v=>Number.isFinite(v)?`${v.toFixed(1)}°C`:"—";
+function color(t){return t<5?"#278bbd":t<18?"#70c7e8":t<28?"#f1b66f":"#e77d76"}
+function api(base,lat,lon,params){return fetch(`${base}?latitude=${lat}&longitude=${lon}&${params}`).then(r=>{if(!r.ok)throw Error("Falha na API");return r.json()})}
+async function load(){
+ $("refresh").disabled=true;$("updated").textContent="Atualizando…";
+ const cityResults=await Promise.allSettled(cities.map(c=>api("https://api.open-meteo.com/v1/forecast",c.lat,c.lon,"current=temperature_2m,relative_humidity_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean&forecast_days=7&timezone=auto")));
+ cityData=cities.map((c,i)=>({ ...c, data:cityResults[i].status==="fulfilled"?cityResults[i].value:null }));
+ const oceanResults=await Promise.allSettled(oceans.map(o=>api("https://marine-api.open-meteo.com/v1/marine",o.lat,o.lon,"current=sea_surface_temperature,wave_height,ocean_current_velocity&hourly=sea_surface_temperature&forecast_days=1&timezone=auto&cell_selection=sea")));
+ oceanData=oceans.map((o,i)=>({...o,data:oceanResults[i].status==="fulfilled"?oceanResults[i].value:null}));
+ render();$("updated").textContent="Atualizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("refresh").disabled=false;
+}
+function render(){
+ const valid=cityData.filter(c=>c.data?.current?.temperature_2m!=null),temps=valid.map(c=>c.data.current.temperature_2m);
+ $("avg").textContent=temps.length?fmt(temps.reduce((a,b)=>a+b,0)/temps.length):"—";
+ const hot=valid.reduce((a,b)=>!a||b.data.current.temperature_2m>a.data.current.temperature_2m?b:a,null),cold=valid.reduce((a,b)=>!a||b.data.current.temperature_2m<a.data.current.temperature_2m?b:a,null);
+ $("hot").textContent=hot?fmt(hot.data.current.temperature_2m):"—";$("hotnote").textContent=hot?hot.name:"Sem dados";
+ $("cold").textContent=cold?fmt(cold.data.current.temperature_2m):"—";$("coldnote").textContent=cold?cold.name:"Sem dados";
+ const ss=oceanData.map(o=>o.data?.current?.sea_surface_temperature).filter(Number.isFinite);
+ $("seaavg").textContent=ss.length?fmt(ss.reduce((a,b)=>a+b,0)/ss.length):"—";
+ $("places").innerHTML=valid.map(c=>`<div class="place" data-city="${cities.findIndex(x=>x.name===c.name)}"><div><strong>${c.name}</strong><small>${c.country}</small></div><div class="temp">${fmt(c.data.current.temperature_2m)}</div></div>`).join("")||'<div class="error">Não foi possível carregar as cidades.</div>';
+ document.querySelectorAll("[data-city]").forEach(el=>el.onclick=()=>selectCity(+el.dataset.city));
+ $("citySelect").innerHTML=cities.map((c,i)=>`<option value="${i}">${c.name} — ${c.country}</option>`).join("");
+ renderMap();renderCityChart();renderOceans();selectCity(selected);
+}
+function renderMap(){
+ if(!map){map=L.map("map",{scrollWheelZoom:false}).setView([15,0],1.35);L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:8}).addTo(map)}
+ markers.forEach(m=>map.removeLayer(m));markers=[];
+ cityData.forEach(c=>{if(!c.data?.current)return;const t=c.data.current.temperature_2m;markers.push(L.circleMarker([c.lat,c.lon],{radius:7,color:"#fff",weight:1.5,fillColor:color(t),fillOpacity:.95}).bindPopup(`<b>${c.name}</b><br>${fmt(t)}`).addTo(map))});
+ oceanData.forEach(o=>{const t=o.data?.current?.sea_surface_temperature;if(!Number.isFinite(t))return;markers.push(L.circleMarker([o.lat,o.lon],{radius:7,color:"#fff",weight:1.5,fillColor:"#3c9fc9",fillOpacity:.9}).bindPopup(`<b>${o.name}</b><br>SST: ${fmt(t)}`).addTo(map))});
+}
+function chartBase(){return {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#66869a",boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:"#7895a8",font:{size:10}},grid:{display:false}},y:{ticks:{color:"#7895a8",font:{size:10}},grid:{color:"#eaf3f8"}}}}}
+function renderCityChart(){
+ const data=cityData.filter(c=>c.data?.current).sort((a,b)=>a.data.current.temperature_2m-b.data.current.temperature_2m);
+ if(cityChart)cityChart.destroy();cityChart=new Chart($("cityChart"),{type:"bar",data:{labels:data.map(c=>c.name),datasets:[{label:"°C",data:data.map(c=>c.data.current.temperature_2m),backgroundColor:data.map(c=>color(c.data.current.temperature_2m)),borderRadius:5}]},options:{...chartBase(),indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#7895a8"},grid:{color:"#eaf3f8"}},y:{ticks:{color:"#7895a8",font:{size:9}},grid:{display:false}}}}});
+}
+function selectCity(i){
+ selected=i;$("citySelect").value=i;const c=cityData[i];if(!c?.data?.current){$("selectedTemp").textContent="—";return}
+ const cur=c.data.current;$("selectedTemp").textContent=fmt(cur.temperature_2m);$("selectedName").textContent=c.name+" · "+c.country;$("feels").textContent=fmt(cur.apparent_temperature);$("humidity").textContent=cur.relative_humidity_2m+"%";
+ const d=c.data.daily;if(forecastChart)forecastChart.destroy();
+ forecastChart=new Chart($("forecastChart"),{type:"line",data:{labels:d.time.map(x=>new Date(x+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit"})),datasets:[{label:"Máxima",data:d.temperature_2m_max,borderColor:"#eea96b",backgroundColor:"#eea96b22",tension:.3},{label:"Média",data:d.temperature_2m_mean,borderColor:"#3b9fce",backgroundColor:"#3b9fce22",tension:.3},{label:"Mínima",data:d.temperature_2m_min,borderColor:"#8acde9",backgroundColor:"#8acde922",tension:.3}]},options:chartBase()});
+}
+function renderOceans(){
+ $("oceans").innerHTML=oceanData.map(o=>{const d=o.data?.current||{};return `<div class="ocean"><b>${o.name}</b><div class="sst">${fmt(d.sea_surface_temperature)}</div><small>Superfície do mar</small><div style="margin-top:9px;font-size:11px;color:#587b92">Ondas: ${Number.isFinite(d.wave_height)?d.wave_height.toFixed(1)+" m":"—"}<br>Corrente: ${Number.isFinite(d.ocean_current_velocity)?d.ocean_current_velocity.toFixed(1)+" km/h":"—"}</div></div>`}).join("");
+ const valid=oceanData.filter(o=>Number.isFinite(o.data?.current?.sea_surface_temperature));
+ if(oceanChart)oceanChart.destroy();oceanChart=new Chart($("oceanChart"),{type:"bar",data:{labels:valid.map(o=>o.name),datasets:[{label:"SST °C",data:valid.map(o=>o.data.current.sea_surface_temperature),backgroundColor:"#73c5e8",borderRadius:6}]},options:{...chartBase(),plugins:{legend:{display:false}}}});
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");const mode=b.dataset.mode;$("listtitle").textContent=mode==="oceans"?"Pontos oceânicos":"Cidades monitoradas";if(mode==="oceans")$("places").innerHTML=oceanData.map(o=>`<div class="place"><div><strong>${o.name}</strong><small>Temperatura da superfície do mar</small></div><div class="temp">${fmt(o.data?.current?.sea_surface_temperature)}</div></div>`).join("");else $("places").innerHTML=cityData.filter(c=>c.data?.current).map(c=>`<div class="place" data-city="${cities.findIndex(x=>x.name===c.name)}"><div><strong>${c.name}</strong><small>${c.country}</small></div><div class="temp">${fmt(c.data.current.temperature_2m)}</div></div>`).join("");if(mode==="all")render();else if(mode==="cities")render();});
+$("citySelect").addEventListener("change",e=>selectCity(+e.target.value));$("refresh").addEventListener("click",load);
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+load().catch(e=>{$("updated").textContent="Erro ao carregar";$("places").innerHTML='<div class="error">Verifique sua conexão e tente atualizar.</div>';});
+</script>
+</body></html>
