@@ -1,0 +1,21 @@
+CORREÇÃO DO ÍCONE — ATLAS TÉRMICO GLOBAL
+
+Arquivos incluídos:
+- icon-192.png
+- icon-512.png
+- apple-touch-icon.png
+- manifest.webmanifest (substitui o atual)
+- sw.js (substitui o atual e atualiza o cache)
+
+PASSO IMPORTANTE NO index.html:
+Dentro da seção <head>, logo após a linha do favicon atual:
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+adicione:
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+Depois, envie os três PNGs, substitua manifest.webmanifest e sw.js e salve o index.html com as duas linhas adicionadas.
+
+O service worker usa CACHE v2 para evitar que o navegador continue servindo os arquivos antigos.
+Após o novo deploy, remova o ícone antigo da tela inicial e adicione o site novamente pelo Safari.
